@@ -1,111 +1,51 @@
 import { useState } from 'react';
-import { supabase } from './supabase';
-
-export default function CreateCharacter() {
+import { supabase } from './lib/supabase';
+export default function CreateCharacter({ onCreated }: { onCreated: () => void }) {
   const [name, setName] = useState('');
   const [greeting, setGreeting] = useState('');
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
+    
     const { error } = await supabase
       .from('characters')
       .insert([{ name, greeting }]);
-    
+
     if (error) {
       console.error(error);
       alert('Error creating character!');
     } else {
-      alert('Character Created!');
       setName('');
       setGreeting('');
+      // This tells your App.tsx to stop showing the 'create' screen
+      onCreated(); 
     }
   };
 
-  // The "Old Money" Typography
-  const fontStyle = {
-    fontFamily: '"Baskerville Old Face", Baskerville, "Garamond", "Georgia", serif',
-    WebkitFontSmoothing: 'antialiased',
-  };
-
-  const inputStyle = {
-    ...fontStyle,
-    padding: '14px',
-    borderRadius: '4px',
-    border: '1px solid #dcb478', // Antique gold border
-    background: '#f4f1ea', // Parchment/Cream paper color
-    color: '#3e2e1e', // Coffee colored text
-    fontSize: '17px',
-    outline: 'none',
-    boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.1)',
-  };
-
   return (
-    <div style={{ 
-      // The Dialog Box: Vintage Wood Brown
-      background: 'rgba(62, 46, 30, 0.95)', 
-      padding: '50px 40px', 
-      borderRadius: '8px', 
-      border: '3px solid #dcb478', // Gold Accent Frame
-      width: '100%',
-      maxWidth: '420px',
-      boxShadow: '0 20px 50px rgba(0,0,0,0.7)',
-      boxSizing: 'border-box'
-    }}>
-      <h1 style={{ 
-        ...fontStyle, 
-        color: '#fdf6e3', 
-        textAlign: 'center', 
-        marginBottom: '35px',
-        fontSize: '28px',
-        letterSpacing: '1px'
-      }}>
-        Craft New AI Persona
-      </h1>
-      
-      <form onSubmit={handleCreate} style={{ display: 'flex', flexDirection: 'column', gap: '25px' }}>
+    <div className="max-w-md mx-auto mt-10 p-6 bg-[#1a1412] border border-[#3d2b1f] rounded-lg shadow-xl">
+      <h2 className="text-2xl font-serif text-[#d4af37] mb-6">Create New Character</h2>
+      <form onSubmit={handleCreate} className="space-y-4">
         <div>
-          <label style={{ ...fontStyle, color: '#dcb478', display: 'block', marginBottom: '8px', fontSize: '15px' }}>
-            Character Name
-          </label>
+          <label className="block text-[#f5f5dc] mb-2">Name</label>
           <input 
-            placeholder="e.g. Sebastian" 
+            className="w-full p-3 bg-[#2a1d15] border border-[#3d2b1f] text-[#f5f5dc] rounded outline-none focus:border-[#d4af37]"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            style={inputStyle}
+            required
           />
         </div>
-
         <div>
-          <label style={{ ...fontStyle, color: '#dcb478', display: 'block', marginBottom: '8px', fontSize: '15px' }}>
-            Initial Greeting
-          </label>
+          <label className="block text-[#f5f5dc] mb-2">Greeting Message</label>
           <textarea 
-            placeholder="How do they say hello?" 
+            className="w-full p-3 bg-[#2a1d15] border border-[#3d2b1f] text-[#f5f5dc] rounded outline-none focus:border-[#d4af37]"
             value={greeting}
             onChange={(e) => setGreeting(e.target.value)}
-            style={{ ...inputStyle, minHeight: '130px', resize: 'none' }}
+            required
           />
         </div>
-
-        <button type="submit" style={{ 
-          ...fontStyle,
-          marginTop: '10px',
-          padding: '16px', 
-          cursor: 'pointer', 
-          // New Dark Brown/Coffee Gradient with Golden Accents
-          background: 'linear-gradient(135deg, #2b1d0e 0%, #4b3621 100%)', 
-          color: '#dcb478', // Golden text
-          border: '1px solid #dcb478', 
-          borderRadius: '4px', 
-          fontWeight: 'bold',
-          fontSize: '19px',
-          boxShadow: '0 4px 15px rgba(0,0,0,0.4)',
-          transition: 'all 0.3s ease'
-        }}
-        onMouseOver={(e) => e.currentTarget.style.filter = 'brightness(1.2)'}
-        onMouseOut={(e) => e.currentTarget.style.filter = 'brightness(1.0)'}
-        >
-          Save Character
+        <button type="submit" className="w-full py-3 bg-[#d4af37] text-[#1a1412] font-bold rounded hover:bg-[#b8962e] transition-colors">
+          Breathe Life into Character
         </button>
       </form>
     </div>
